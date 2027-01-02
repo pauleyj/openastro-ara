@@ -12669,6 +12669,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get guideGraphPeakRa => 'Peak RA';
 
   @override
+  String get guideLockOffset => 'Lock offset';
+
+  @override
   String get guideGraphPeakDec => 'Peak Dec';
 
   @override
@@ -14861,7 +14864,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guideStatsHow =>
-      'RMS is the spread around the average error, as PHD2 has it. The guiding strip counts from zero, so the two can differ a little. Drift is a straight line fitted to each axis. The oscillation index is the share of RA errors that change sides from one frame to the next: 0.5 is random. Dithers and frames with a lost star never count. The times are your rig\'s.';
+      'RMS is the spread around the average error, as PHD2 has it. Lock offset is the distance from the lock point to the average star position. It appears when it exceeds total RMS over at least three frames. Drift is a straight line fitted to each axis. The oscillation index is the share of RA errors that change sides from one frame to the next: 0.5 is random. Dithers and frames with a lost star never count. The times are your rig\'s.';
 
   @override
   String get guideStatsNoScale =>
@@ -28411,6 +28414,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get guideGraphPeakRa => 'Pico AR';
 
   @override
+  String get guideLockOffset => 'Deslocamento';
+
+  @override
   String get guideGraphPeakDec => 'Pico Dec';
 
   @override
@@ -30622,7 +30628,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get guideStatsHow =>
-      'RMS é o quanto o erro se espalha em torno da média, como no PHD2. A faixa de guiagem conta a partir de zero, então os dois podem diferir um pouco. A deriva é uma reta ajustada a cada eixo. O índice de oscilação é a parte dos erros de AR que troca de lado de um quadro para o outro: 0,5 é aleatório. Dithers e quadros com a estrela perdida nunca contam. Os horários são os do seu setup.';
+      'RMS é o quanto o erro se espalha em torno da média, como no PHD2. O deslocamento é a distância entre o ponto de referência e a posição média da estrela. Ele aparece quando supera o RMS total em pelo menos três quadros. A deriva é uma reta ajustada a cada eixo. O índice de oscilação é a parte dos erros de AR que troca de lado de um quadro para o outro: 0,5 é aleatório. Dithers e quadros com a estrela perdida nunca contam. Os horários são os do seu setup.';
 
   @override
   String get guideStatsNoScale =>

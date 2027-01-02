@@ -1,79 +1,91 @@
+import 'dart:collection';
 import 'dart:math' as math;
 
 import '../state/guider/guide_step_state.dart';
 
-/// The numbers PHD2's graph window shows beside the trace, computed over the
-/// frames IN VIEW (PHD2 does the same): RMS per axis and total, the peak
-/// excursion per axis, and the RA oscillation index — the fraction of
-/// consecutive RA samples that changed sign (PHD2 flags > ~0.5 as
-/// over-aggressive, < ~0.3 as under-corrected). The RMS here is about ZERO
-/// (the error the mount actually carried); PHD2 displays the standard
-/// deviation about the window mean, so the two agree when the mean error is
-/// near zero and diverge under a steady offset (uncompensated Dec drift).
+/// Paired guide errors in one unit. A missing or excluded frame breaks the
+/// pair for RA oscillation, even though it contributes no error sample.
+class GuideSamples {
+  final _ra = <double>[];
+  final _dec = <double>[];
+  List<double> get ra => UnmodifiableListView(_ra);
+  List<double> get dec => UnmodifiableListView(_dec);
+  double? _previousRa;
+  int _flips = 0, _pairs = 0;
+
+  void add(double? x, double? y) {
+    if (x == null || y == null) {
+      _previousRa = null;
+      return;
+    }
+    _ra.add(x);
+    _dec.add(y);
+    if (_previousRa case final previous?) {
+      _pairs++;
+      if (x * previous < 0) _flips++;
+    }
+    _previousRa = x;
+  }
+
+  double? get raOscIndex => _pairs == 0 ? null : _flips / _pairs;
+}
+
+/// The live graph and Guide Stats use the same population variance as
+/// GuiderService.ComputeRms. Peaks still measure distance from the lock point.
 class GuideGraphStats {
-  final double? rmsRa;
-  final double? rmsDec;
-  final double? rmsTotal;
-  final double? peakRa;
-  final double? peakDec;
-  final double? raOscIndex;
   final int samples;
+  final double? raOscIndex;
+  final _Axis? _ra, _dec;
 
-  const GuideGraphStats({
-    this.rmsRa,
-    this.rmsDec,
-    this.rmsTotal,
-    this.peakRa,
-    this.peakDec,
-    this.raOscIndex,
-    this.samples = 0,
-  });
+  GuideGraphStats.fromSamples(GuideSamples errors)
+    : samples = errors._ra.length,
+      raOscIndex = errors.raOscIndex,
+      _ra = _Axis.of(errors._ra),
+      _dec = _Axis.of(errors._dec);
 
-  static const GuideGraphStats empty = GuideGraphStats();
+  double? get rmsRa => _ra?.rms;
+  double? get rmsDec => _dec?.rms;
+  double? get peakRa => _ra?.peak;
+  double? get peakDec => _dec?.peak;
+  double? get rmsTotal =>
+      samples == 0 ? null : math.sqrt(_ra!.variance + _dec!.variance);
 
-  /// [pick] maps a step to its (ra, dec) in the graph's unit; a null axis is
-  /// skipped for that axis (a lost-star frame).
+  /// Show a displacement only once three frames give a baseline and the
+  /// distance of their mean from the lock point exceeds the scatter.
+  double? get lockOffset {
+    if (samples < 3) return null;
+    final x = _ra!.mean, y = _dec!.mean;
+    final offset = math.sqrt(x * x + y * y);
+    return offset > rmsTotal! ? offset : null;
+  }
+
   static GuideGraphStats compute(
-    List<GuideStep> visible,
+    Iterable<GuideStep> visible,
     (double? ra, double? dec) Function(GuideStep) pick,
   ) {
-    var sumRa2 = 0.0, sumDec2 = 0.0, sumTot2 = 0.0;
-    var nRa = 0, nDec = 0, nTot = 0;
-    var peakRa = 0.0, peakDec = 0.0;
-    var flips = 0, pairs = 0;
-    double? prevRa;
-    for (final s in visible) {
-      final (ra, dec) = pick(s);
-      if (ra != null) {
-        sumRa2 += ra * ra;
-        nRa++;
-        peakRa = math.max(peakRa, ra.abs());
-        if (prevRa != null) {
-          pairs++;
-          if ((ra < 0) != (prevRa < 0) && ra != 0 && prevRa != 0) flips++;
-        }
-        prevRa = ra;
-      } else {
-        prevRa = null;
-      }
-      if (dec != null) {
-        sumDec2 += dec * dec;
-        nDec++;
-        peakDec = math.max(peakDec, dec.abs());
-      }
-      if (ra != null && dec != null) {
-        sumTot2 += ra * ra + dec * dec;
-        nTot++;
-      }
+    final errors = GuideSamples();
+    for (final step in visible) {
+      final (ra, dec) = pick(step);
+      errors.add(ra, dec);
     }
-    return GuideGraphStats(
-      rmsRa: nRa == 0 ? null : math.sqrt(sumRa2 / nRa),
-      rmsDec: nDec == 0 ? null : math.sqrt(sumDec2 / nDec),
-      rmsTotal: nTot == 0 ? null : math.sqrt(sumTot2 / nTot),
-      peakRa: nRa == 0 ? null : peakRa,
-      peakDec: nDec == 0 ? null : peakDec,
-      raOscIndex: pairs == 0 ? null : flips / pairs,
-      samples: math.max(nRa, nDec),
-    );
+    return GuideGraphStats.fromSamples(errors);
+  }
+}
+
+class _Axis {
+  final double mean, variance, peak;
+  const _Axis(this.mean, this.variance, this.peak);
+
+  double get rms => math.sqrt(variance);
+
+  static _Axis? of(List<double> values) {
+    if (values.isEmpty) return null;
+    final mean = values.reduce((a, b) => a + b) / values.length;
+    var squares = 0.0, peak = 0.0;
+    for (final v in values) {
+      squares += (v - mean) * (v - mean);
+      peak = math.max(peak, v.abs());
+    }
+    return _Axis(mean, squares / values.length, peak);
   }
 }

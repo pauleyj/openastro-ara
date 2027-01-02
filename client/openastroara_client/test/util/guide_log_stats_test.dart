@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openastroara/state/guider/guide_graph_settings.dart';
 import 'package:openastroara/util/guide_log_stats.dart';
 import 'package:openastroara/util/phd2_guide_log.dart';
+import 'package:openastroara/widgets/imaging/guiding_strip.dart';
 
 final _t0 = DateTime(2026, 10, 4, 22);
 
@@ -126,6 +128,16 @@ void main() {
       log.frames,
       pixelScaleArcsec: log.pixelScaleArcsec,
     );
+    final graph = GuideGraphModel(
+      steps: log.steps,
+      markers: log.markers,
+      settings: const GuideGraphSettings(),
+      fallbackScale: null,
+    ).stats;
+    expect(graph.samples, s.samples);
+    expect(graph.rmsRa, s.rmsRa);
+    expect(graph.rmsDec, s.rmsDec);
+    expect(graph.rmsTotal, s.rmsTotal);
     // Kept: frames 3, 4, 7 (RA = -RARawDistance). Worked with python
     // statistics.pstdev and a least-squares fit on minutes since frame 3.
     expect(s.inArcsec, isTrue);

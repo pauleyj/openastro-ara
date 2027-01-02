@@ -857,6 +857,8 @@ class _Figures {
     final names = [l10n.shellRa, l10n.shellDec, l10n.guideStatsTotal];
     final lines = <(String, List<(String, String?)?>)>[
       (l10n.deviceRms, [value(_s.rmsRa), value(_s.rmsDec), value(_s.rmsTotal)]),
+      if (_s.lockOffset case final offset?)
+        (l10n.guideLockOffset, [null, null, value(offset)]),
       (l10n.guideStatsPeak, [value(_s.peakRa), value(_s.peakDec), null]),
       (
         l10n.guideStatsDriftPerMin,

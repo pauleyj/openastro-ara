@@ -12669,6 +12669,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guideGraphPeakRa => 'Peak RA';
 
   @override
+  String get guideLockOffset => 'Lock offset';
+
+  @override
   String get guideGraphPeakDec => 'Peak Dec';
 
   @override
@@ -14861,7 +14864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideStatsHow =>
-      'RMS is the spread around the average error, as PHD2 has it. The guiding strip counts from zero, so the two can differ a little. Drift is a straight line fitted to each axis. The oscillation index is the share of RA errors that change sides from one frame to the next: 0.5 is random. Dithers and frames with a lost star never count. The times are your rig\'s.';
+      'RMS is the spread around the average error, as PHD2 has it. Lock offset is the distance from the lock point to the average star position. It appears when it exceeds total RMS over at least three frames. Drift is a straight line fitted to each axis. The oscillation index is the share of RA errors that change sides from one frame to the next: 0.5 is random. Dithers and frames with a lost star never count. The times are your rig\'s.';
 
   @override
   String get guideStatsNoScale =>

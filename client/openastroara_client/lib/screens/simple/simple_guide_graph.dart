@@ -97,6 +97,8 @@ class SimpleGuideGraphPanel extends ConsumerWidget {
       (l10n.guideGraphRmsDec, l10n.decimalSign(GuidingStrip.fmt(s.rmsDec, u))),
       (l10n.guideGraphPeakRa, l10n.decimalSign(GuidingStrip.fmt(s.peakRa, u))),
       (l10n.guideGraphPeakDec, l10n.decimalSign(GuidingStrip.fmt(s.peakDec, u))),
+      if (s.lockOffset case final offset?)
+        (l10n.guideLockOffset, l10n.decimalSign(GuidingStrip.fmt(offset, u))),
     ];
     Widget figure((String, String) f) => Row(
       children: [

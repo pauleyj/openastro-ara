@@ -57,6 +57,8 @@ void main() {
         );
         // Sideways the three RMS numbers stand together, under one name.
         expect(find.text(look == Look.phone ? 'RMS RA' : 'RMS'), findsOneWidget);
+        expect(find.text('Lock offset'), findsOneWidget);
+        expect(find.text('0.50″'), findsOneWidget);
         expect(find.text('Peak Dec'), findsOneWidget);
         // Inside the screen, above the phone's deck.
         final panel = tester.getRect(
@@ -82,6 +84,7 @@ void main() {
         expect(settings().unit, GuideGraphUnit.px);
         await press(tester, 'simple-guide-graph-corrections-off');
         expect(settings().showCorrections, isFalse);
+        expect(find.text('0.36 px'), findsOneWidget);
         expect(find.text('50 of 120 frames'), findsWidgets);
         await press(tester, 'simple-guide-graph-clear');
         expect(container.read(guideStepsProvider), isEmpty);

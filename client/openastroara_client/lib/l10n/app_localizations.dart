@@ -20339,6 +20339,12 @@ abstract class AppLocalizations {
   /// **'Peak RA'**
   String get guideGraphPeakRa;
 
+  /// Distance of the mean guide star position from the lock point
+  ///
+  /// In en, this message translates to:
+  /// **'Lock offset'**
+  String get guideLockOffset;
+
   /// Simple Mode guiding graph: largest error in declination
   ///
   /// In en, this message translates to:
@@ -23834,7 +23840,7 @@ abstract class AppLocalizations {
   /// How the numbers of the Guide Stats page are worked out
   ///
   /// In en, this message translates to:
-  /// **'RMS is the spread around the average error, as PHD2 has it. The guiding strip counts from zero, so the two can differ a little. Drift is a straight line fitted to each axis. The oscillation index is the share of RA errors that change sides from one frame to the next: 0.5 is random. Dithers and frames with a lost star never count. The times are your rig\'s.'**
+  /// **'RMS is the spread around the average error, as PHD2 has it. Lock offset is the distance from the lock point to the average star position. It appears when it exceeds total RMS over at least three frames. Drift is a straight line fitted to each axis. The oscillation index is the share of RA errors that change sides from one frame to the next: 0.5 is random. Dithers and frames with a lost star never count. The times are your rig\'s.'**
   String get guideStatsHow;
 
   /// The guider did not know the guide scope's focal length

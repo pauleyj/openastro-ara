@@ -494,7 +494,11 @@ fault, the open issues, what runs, and whether the guider still builds darks or 
   line. Under the plot are PHD2's controls — frames in view (50/100/200/400), y range (auto or
   fixed), arc-sec / pixels, corrections on/off, and **Clear**. Beside it, PHD2's numbers over the
   frames in view, leaving out the frames taken while settling after a dither (they are the dither,
-  not the guiding; PHD2's own graph counts them): RMS RA / Dec / Total, peak per axis, and the RA oscillation index. The axis is in
+  not the guiding; PHD2's own graph counts them): RMS RA / Dec / Total, peak per axis, and the RA oscillation index.
+  RMS measures the spread around the average guide star position. **Lock offset** shows how far that
+  average lies from the lock point when the distance exceeds total RMS over at least three frames.
+  Compare the graph and Guide Stats over the same frames and in the same units. The live status
+  uses the last 200 settled frames. The axis is in
   arcseconds once the guider has reported its pixel scale (or you have set the guide focal length
   and pixel size on the Guider's Settings page), and in guide-camera pixels until then. Tap the
   header to collapse the graph to a one-line status. A client that connects while guiding is already

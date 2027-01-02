@@ -53,7 +53,7 @@ final guidingStripExpandedProvider =
 /// line, shaded settle window, star-lost marks), its window controls (frames
 /// in view, y range, arcsec / px, corrections on/off) and its stats block
 /// (RMS RA / Dec / Total, peak per axis, RA oscillation index) — all computed
-/// over the frames in view (RMS about zero, see [GuideGraphStats]), less the
+/// over the frames in view (RMS about the mean, see [GuideGraphStats]), less the
 /// settle frames after a dither (Ara's choice: PHD2 counts them). The header
 /// stays as a
 /// one-line status when the graph is collapsed. Quick-adjust tuning lives in
@@ -333,7 +333,7 @@ class GuideGraphModel {
     // otherwise one dither reads as 5″ RMS and pins the auto y range at ±16″
     // for the next 100 frames. Ara's choice: PHD2's own graph counts them.
     stats = GuideGraphStats.compute(
-        visible.where((s) => !isSettling(s.at)).toList(growable: false), pick);
+        visible.where((s) => !isSettling(s.at)), pick);
     yHalfRange = settings.yHalfRange ?? _autoHalfRange();
   }
 
@@ -384,7 +384,6 @@ class GuideGraphModel {
   late final double yHalfRange;
 
   String get unitSuffix => inArcsec ? '″' : ' px';
-  String get unitLabel => inArcsec ? 'arc-sec' : 'px';
 
   /// (ra, dec) of a step in the graph's unit; null axis when unknown. Arcsec
   /// without any scale is honest about it: null, never a pixel in disguise.
@@ -742,11 +741,19 @@ class _StatsColumn extends StatelessWidget {
           row(cell('RMS Dec', GuidingStrip.fmt(s.rmsDec, u)), cell('Peak Dec', GuidingStrip.fmt(s.peakDec, u))),
           row(cell('RMS Tot', GuidingStrip.fmt(s.rmsTotal, u)),
               cell('RA Osc', s.raOscIndex == null ? '—' : s.raOscIndex!.toStringAsFixed(2))),
-          Text(
-            '${s.samples} of ${model.steps.length} frames · ${model.unitLabel}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: label,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.guideGraphFramesShown(s.samples, model.steps.length),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: label,
+                ),
+              ),
+              if (s.lockOffset case final offset?)
+                Text('${context.l10n.guideLockOffset} ${GuidingStrip.fmt(offset, u)}', style: value),
+            ],
           ),
         ],
       ),

@@ -1387,7 +1387,7 @@ const features = <Feature>[
     covers: ['SimpleGuidePanel', 'SimpleGuiderWindow'],
   ),
   Feature(
-    'Guiding graph controls: scale, units, old logs',
+    'Guiding graph: RMS, lock offset, scale, units, old logs',
     simple: Way(['#simple-guide-bar'], shows: '#simple-guide-graph-load'),
     full: Way(['Live'], shows: 'Load log…'),
     covers: ['SimpleGuideGraphPanel'],

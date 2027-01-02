@@ -1,11 +1,41 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openastroara/state/guider/guide_step_state.dart';
 import 'package:openastroara/util/guide_graph_stats.dart';
+import 'package:openastroara/util/guide_log_stats.dart';
+import 'package:openastroara/util/phd2_guide_log.dart';
 
 void main() {
   final t = DateTime.utc(2026);
-  GuideStep s(double? ra, double? dec) => GuideStep(at: t, raPx: ra, decPx: dec);
+  GuideStep s(double? ra, double? dec) =>
+      GuideStep(at: t, raPx: ra, decPx: dec);
   (double?, double?) pick(GuideStep g) => (g.raPx, g.decPx);
+
+  test('graph and log agree on RMS with a steady lock offset', () {
+    final frames = [
+      for (final ra in [2.0, 4.0, 6.0])
+        Phd2LogFrame(at: t, raPx: ra, decPx: -3),
+    ];
+    final graph = GuideGraphStats.compute([
+      for (final f in frames) s(f.raPx, f.decPx),
+    ], pick);
+    final log = GuideLogStats.compute(frames);
+    expect(graph.rmsRa, closeTo(1.63299316, 1e-8));
+    expect(graph.rmsDec, 0);
+    expect(graph.rmsRa, log.rmsRa);
+    expect(graph.rmsDec, log.rmsDec);
+    expect(graph.rmsTotal, log.rmsTotal);
+    expect(graph.peakRa, 6);
+    expect(graph.lockOffset, 5);
+    expect(log.lockOffset, 5);
+    expect(
+      GuideGraphStats.compute([s(4, -3), s(4, -3)], pick).lockOffset,
+      isNull,
+    );
+    expect(
+      GuideGraphStats.compute([s(-2, 0), s(1, 0), s(4, 0)], pick).lockOffset,
+      isNull,
+    );
+  });
 
   test('empty window → all null, zero samples', () {
     final st = GuideGraphStats.compute(const [], pick);
@@ -27,19 +57,54 @@ void main() {
   test('RA oscillation index is the fraction of sign flips between '
       'consecutive RA samples', () {
     // + − + − : 3 flips / 3 pairs = 1.0
-    expect(GuideGraphStats.compute([s(1, 0), s(-1, 0), s(1, 0), s(-1, 0)], pick).raOscIndex,
-        closeTo(1.0, 1e-9));
+    expect(
+      GuideGraphStats.compute([
+        s(1, 0),
+        s(-1, 0),
+        s(1, 0),
+        s(-1, 0),
+      ], pick).raOscIndex,
+      closeTo(1.0, 1e-9),
+    );
     // + + + + : 0 flips
-    expect(GuideGraphStats.compute([s(1, 0), s(2, 0), s(1, 0), s(3, 0)], pick).raOscIndex, 0);
+    expect(
+      GuideGraphStats.compute([
+        s(1, 0),
+        s(2, 0),
+        s(1, 0),
+        s(3, 0),
+      ], pick).raOscIndex,
+      0,
+    );
     // + + − − : 1 flip / 3 pairs
-    expect(GuideGraphStats.compute([s(1, 0), s(2, 0), s(-1, 0), s(-3, 0)], pick).raOscIndex,
-        closeTo(1 / 3, 1e-9));
+    expect(
+      GuideGraphStats.compute([
+        s(1, 0),
+        s(2, 0),
+        s(-1, 0),
+        s(-3, 0),
+      ], pick).raOscIndex,
+      closeTo(1 / 3, 1e-9),
+    );
   });
 
-  test('a lost-star frame (null axis) is skipped and breaks the osc pairing', () {
-    final st = GuideGraphStats.compute([s(1, 1), s(null, null), s(-1, -1)], pick);
-    expect(st.samples, 2);
-    expect(st.rmsRa, closeTo(1, 1e-9));
-    expect(st.raOscIndex, isNull, reason: 'no consecutive RA pair survives the gap');
-  });
+  test(
+    'a lost-star frame (null axis) is skipped and breaks the osc pairing',
+    () {
+      final st = GuideGraphStats.compute([
+        s(1, 1),
+        s(null, null),
+        s(20, null),
+        s(null, 20),
+        s(-1, -1),
+      ], pick);
+      expect(st.samples, 2);
+      expect(st.rmsRa, closeTo(1, 1e-9));
+      expect(
+        st.raOscIndex,
+        isNull,
+        reason: 'no consecutive RA pair survives the gap',
+      );
+    },
+  );
 }

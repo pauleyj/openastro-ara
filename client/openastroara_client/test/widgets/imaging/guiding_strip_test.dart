@@ -623,33 +623,34 @@ void main() {
     expect(find.text('Waiting for guide frames…'), findsOneWidget);
     expect(find.text('RMS —'), findsOneWidget);
 
-    // ra px: 0, 0.2, 0.4; dec px: 0, -0.1, -0.2 → RMS tot = sqrt(mean(ra²+dec²))
-    // = sqrt((0 + 0.05 + 0.20) / 3) = 0.2887 px.
+    // ra px: 0, 0.2, 0.4; dec px: 0, -0.1, -0.2 → RMS tot = sqrt(var(ra) + var(dec))
+    // = sqrt((0.05 + 0 + 0.05) / 3) = 0.1826 px.
     for (var i = 0; i < 3; i++) {
       ws.add(step(i));
     }
     await tester.pump();
     await tester.pump();
-    expect(find.text('RMS 0.29 px'), findsOneWidget);
-    expect(find.text('0.29 px'), findsOneWidget, reason: 'RMS Tot row');
+    expect(find.text('RMS 0.18 px'), findsOneWidget);
+    expect(find.text('0.18 px'), findsOneWidget, reason: 'RMS Tot row');
+    expect(find.text('Lock offset 0.22 px'), findsOneWidget);
     expect(find.text('0.40 px'), findsOneWidget, reason: 'Peak RA row');
     expect(find.text('no scale'), findsOneWidget);
-    expect(find.text('3 of 3 frames · px'), findsOneWidget);
+    expect(find.text('3 of 3 frames'), findsOneWidget);
 
     // With the §63.5 guide train set the pixels convert:
-    // 206.265 * 3.75 / 200 ≈ 3.867 ″/px → 0.2887 px ≈ 1.12″.
+    // 206.265 * 3.75 / 200 ≈ 3.867 ″/px → 0.1826 px ≈ 0.71″.
     final phd2N = container.read(phd2SettingsProvider.notifier);
     phd2N.setGuideFocalLength(200);
     phd2N.setGuidePixelSize(3.75);
     await tester.pump();
-    expect(find.text('RMS 1.12″'), findsOneWidget);
+    expect(find.text('RMS 0.71″'), findsOneWidget);
     expect(find.text('3.87″/px'), findsOneWidget);
-    expect(find.text('3 of 3 frames · arc-sec'), findsOneWidget);
+    expect(find.text('3 of 3 frames'), findsOneWidget);
 
     // PHD2's units toggle forces px again.
     container.read(guideGraphSettingsProvider.notifier).setUnit(GuideGraphUnit.px);
     await tester.pump();
-    expect(find.text('RMS 0.29 px'), findsOneWidget);
+    expect(find.text('RMS 0.18 px'), findsOneWidget);
 
     // The tuning controls no longer live inline — they open in the dialog.
     expect(find.text('RA aggressiveness'), findsNothing);
@@ -684,10 +685,10 @@ void main() {
     final paint = tester.widget<CustomPaint>(find.byWidgetPredicate(
         (w) => w is CustomPaint && w.painter is GuideGraphPainter));
     expect(paint.painter, isA<GuideGraphPainter>());
-    // ra″: 0, 0.4, 0.8; dec″: 0, −0.2, −0.4 → tot = sqrt((0 + 0.2 + 0.8)/3) = 0.577″.
-    expect(find.text('RMS 0.58″'), findsOneWidget);
+    // ra″: 0, 0.4, 0.8; dec″: 0, −0.2, −0.4 → tot = sqrt((0.2 + 0 + 0.2)/3) = 0.365″.
+    expect(find.text('RMS 0.37″'), findsOneWidget);
     expect(find.text('2.00″/px'), findsOneWidget);
-    expect(find.text('3 of 3 frames · arc-sec'), findsOneWidget);
+    expect(find.text('3 of 3 frames'), findsOneWidget);
 
     // The control row scrolls sideways at the test's 800 px width.
     await tester.ensureVisible(find.text('Clear'));
@@ -725,12 +726,12 @@ void main() {
     }
     await tester.pump();
     await tester.pump();
-    expect(find.text('RMS 0.58″'), findsOneWidget);
+    expect(find.text('RMS 0.37″'), findsOneWidget);
 
     container.read(guidingStripExpandedProvider.notifier).toggle();
     await tester.pump();
     expect(container.read(guidingStripExpandedProvider), isFalse);
-    expect(find.text('RMS 0.58″'), findsOneWidget,
+    expect(find.text('RMS 0.37″'), findsOneWidget,
         reason: 'collapsing must not fold the dither into the one-line status');
     await _teardownPanel(tester, container);
   });
