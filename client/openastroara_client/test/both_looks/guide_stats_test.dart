@@ -51,7 +51,8 @@ FakeRig _rig([Map<String, Object?> changes = const {}]) => FakeRig({
         guideLogSession(_began, minutes: 30, ended: false),
   ),
   '$_logs/$_oldName': utf8.encode(
-    guideLogHead + guideLogSession(_old, ra: 0.1, dec: 0.4, scale: null),
+    guideLogHead +
+        guideLogSession(_old, ra: 0, raOffset: 1, dec: 0.4, scale: null),
   ),
   ...changes,
 });
@@ -217,6 +218,8 @@ void main() {
         expect(_text(tester, 'guide-stats-about'), endsWith('40 min'));
         expect(_text(tester, 'guide-stats-rms-ra'), contains('1.00″'));
 
+        expect(find.text('Lock offset'), findsNothing);
+
         if (look == Look.full) {
           await _tap(tester, 'guide-stats-log');
           await tester.tap(
@@ -236,6 +239,11 @@ void main() {
         expect(
           _text(tester, 'guide-stats-about'),
           isNot(startsWith('Tonight')),
+        );
+        // The star stayed one pixel off the lock point in RA.
+        expect(
+          _text(tester, 'guide-stats-table'),
+          contains('Lock offset | 1.00 px'),
         );
         // The log has no pixel scale: pixels, and the page says why.
         expect(_text(tester, 'guide-stats-rms-dec'), contains('0.40 px'));

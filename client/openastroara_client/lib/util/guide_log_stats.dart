@@ -30,6 +30,7 @@ class GuideLogStats extends GuideGraphStats {
   final double? decDriftPerMin;
   final double _span;
 
+  // Drift needs the individual samples before the graph keeps only their summary.
   GuideLogStats._(super.errors, List<double> minutes, this.inArcsec)
     : _span = minutes.isEmpty ? 0 : minutes.last,
       raDriftPerMin = _slope(minutes, errors.ra),

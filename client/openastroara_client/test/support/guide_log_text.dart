@@ -17,12 +17,13 @@ String _time(DateTime t) =>
     '${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}';
 
 /// A session from [began], a frame every 30 s for [minutes]: RA is [ra] px to
-/// each side in turn, Dec [dec] px. From half way a dither, two frames that
+/// each side of [raOffset] in turn, Dec [dec] px. From half way a dither, two frames that
 /// settle, and one with the star lost. Without [ended] it runs still.
 String guideLogSession(
   DateTime began, {
   int minutes = 20,
   double ra = 0.2,
+  double raOffset = 0,
   double dec = 0.1,
   double? scale = 2,
   bool ended = true,
@@ -53,7 +54,7 @@ String guideLogSession(
       continue;
     }
     final settling = i >= n ~/ 2 && i < n ~/ 2 + 3;
-    final r = settling ? 3.0 : (i.isEven ? ra : -ra);
+    final r = settling ? 3.0 : raOffset + (i.isEven ? ra : -ra);
     final d = settling ? -2.0 : (i % 4 < 2 ? dec : -dec);
     out.writeln('$i,$t,"Mount",0.1,0.1,$r,$d,0.0,0.0,100,W,50,N,,,2000,40.0,0');
   }
