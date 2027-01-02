@@ -14,9 +14,11 @@ import 'package:openastroara/services/guiding_tune_api.dart';
 import 'package:openastroara/services/refusal.dart';
 import 'package:openastroara/state/equipment/mount_state.dart';
 import 'package:openastroara/state/equipment/live_reading.dart' show OldReading;
+import 'package:openastroara/state/guider/guide_step_state.dart';
 import 'package:openastroara/state/guider/guider_live_state.dart';
 import 'package:openastroara/state/guider/guider_state.dart';
 import 'package:openastroara/state/guider/guiding_tune_state.dart';
+import 'package:openastroara/state/ws/ws_providers.dart' show serverLinkUpProvider;
 import 'package:openastroara/widgets/guider/guiding_step_card.dart';
 import 'package:openastroara/widgets/imaging/guider_advanced_dialog.dart';
 
@@ -152,6 +154,7 @@ Future<_Api> _show(
     ProviderScope(
       overrides: [
         guidingTuneApiProvider.overrideWithValue(api),
+        serverLinkUpProvider.overrideWithValue(true),
         guiderStatusProvider.overrideWith(_Guider.new),
         guiderLiveProvider.overrideWith(_Live.new),
         guiderLiveOldProvider.overrideWithValue(pictureOld),
@@ -431,7 +434,17 @@ void main() {
     );
     expect(find.byKey(const Key('guiding-step-calibration-plot')), findsOneWidget);
     expect(find.byKey(const Key('guiding-step-guide-graph')), findsOneWidget);
-    expect(find.byKey(const Key('guiding-step-rms')), findsOneWidget);
+    final rms = find.byKey(const Key('guiding-step-rms'));
+    final container = ProviderScope.containerOf(tester.element(rms), listen: false);
+    expect(find.textContaining('Lock offset'), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      container.read(guideStepsProvider.notifier).add(
+        GuideStep(at: DateTime.utc(2026, 1, 1, 0, 0, i), raPx: 0.2, decPx: -0.15, pixelScaleArcsec: 2),
+      );
+    }
+    await tester.pump();
+    expect(tester.widget<Text>(rms).data, contains('0.00″'));
+    expect(find.text('Lock offset 0.50″'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

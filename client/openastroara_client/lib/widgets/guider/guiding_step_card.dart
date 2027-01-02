@@ -878,6 +878,11 @@ class _GuideGraph extends ConsumerWidget {
               '— ${l10n.shellDec} ${l10n.decimalSign(GuidingStrip.fmt(s.rmsDec, u))}',
               style: AraText.caption.copyWith(color: AraColors.errorText),
             ),
+            if (s.lockOffset case final offset?)
+              Text(
+                '${l10n.guideLockOffset} ${l10n.decimalSign(GuidingStrip.fmt(offset, u))}',
+                style: AraText.caption.copyWith(color: AraColors.textPrimary),
+              ),
           ],
         ),
         SizedBox(
